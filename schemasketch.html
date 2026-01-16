@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
+<!-- saved from url=(0061)file:///C:/Users/MB2/Downloads/Schematic_Sketch_Enhanced.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Schematic Sketch - Interactive Editor</title>
+    <title>Schematic Sketch</title>
     <style>
         * {
             margin: 0;
@@ -11,97 +11,153 @@
             box-sizing: border-box;
         }
 
+        @font-face {
+            font-family: 'PlaydateMono';
+            src: local('Courier New'), local('Courier'), monospace;
+        }
+
         :root {
-            --bg-primary: #0a0e27;
-            --bg-secondary: #151b3d;
-            --bg-canvas: #1a1f3a;
-            --accent-cyan: #00f0ff;
-            --accent-magenta: #ff006e;
-            --accent-yellow: #ffbe0b;
-            --text-primary: #e8eaed;
-            --text-secondary: #9aa0b8;
-            --border: #2d3555;
-            --component-bg: #2a3154;
-            --component-border: #4a5578;
+            --black: #000000;
+            --white: #ffffff;
+            --gray: #c0c0c0;
         }
 
         body {
-            font-family: 'Berkeley Mono', 'JetBrains Mono', 'Fira Code', monospace;
-            background: var(--bg-primary);
-            color: var(--text-primary);
+            font-family: 'PlaydateMono', 'Courier New', monospace;
+            background: var(--white);
+            color: var(--black);
             overflow: hidden;
             height: 100vh;
+            image-rendering: pixelated;
         }
 
         .container {
             display: grid;
-            grid-template-columns: 280px 1fr 300px;
+            grid-template-columns: 240px 1fr 240px;
             height: 100vh;
+            border: 4px solid var(--black);
         }
 
         /* Sidebar */
         .sidebar {
-            background: var(--bg-secondary);
-            border-right: 1px solid var(--border);
-            padding: 24px;
+            background: var(--white);
+            border-right: 4px solid var(--black);
+            padding: 16px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 24px;
+            gap: 16px;
         }
 
         .logo {
-            font-size: 20px;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-            color: var(--accent-cyan);
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            padding: 8px;
+            border: 3px solid var(--black);
+            border-radius: 8px;
+            background: var(--black);
+            color: var(--white);
             text-transform: uppercase;
-            margin-bottom: 8px;
         }
 
         .section {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 8px;
         }
 
         .section-title {
-            font-size: 11px;
-            font-weight: 600;
+            font-size: 10px;
+            font-weight: bold;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--text-secondary);
-            margin-bottom: 4px;
+            padding: 4px;
+            background: var(--black);
+            color: var(--white);
+            text-align: center;
+            border-radius: 4px;
+        }
+
+        .btn {
+            background: var(--white);
+            border: 3px solid var(--black);
+            border-radius: 6px;
+            color: var(--black);
+            padding: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: all 0.1s;
+        }
+
+        .btn:hover {
+            background: var(--black);
+            color: var(--white);
+        }
+
+        .btn:active {
+            transform: translate(2px, 2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .btn.active {
+            background: var(--black);
+            color: var(--white);
         }
 
         .color-picker {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(2, 1fr);
             gap: 8px;
         }
 
         .color-option {
             width: 100%;
             aspect-ratio: 1;
-            border-radius: 6px;
-            border: 2px solid transparent;
+            border: 3px solid var(--black);
+            border-radius: 8px;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.1s;
+            position: relative;
         }
 
         .color-option:hover {
-            transform: scale(1.1);
+            transform: scale(1.05);
         }
 
-        .color-option.active {
-            border-color: var(--text-primary);
-            box-shadow: 0 0 12px currentColor;
+        .color-option.active::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .color-option[data-color="black"] { background: var(--black); }
+        .color-option[data-color="black"].active::after { color: var(--white); }
+        .color-option[data-color="white"] { background: var(--white); }
+        .color-option[data-color="gray"] { 
+            background: repeating-linear-gradient(
+                45deg,
+                var(--black),
+                var(--black) 2px,
+                var(--white) 2px,
+                var(--white) 4px
+            );
         }
 
         /* Canvas */
         .canvas-container {
             position: relative;
-            background: var(--bg-canvas);
+            background: var(--white);
             overflow: hidden;
         }
 
@@ -110,41 +166,60 @@
             top: 0;
             left: 0;
             cursor: crosshair;
+            image-rendering: pixelated;
+        }
+
+        #canvas.selecting {
+            cursor: crosshair !important;
+        }
+
+        .selection-overlay {
+            position: absolute;
+            border: 3px dashed var(--black);
+            background: rgba(0, 0, 0, 0.1);
+            pointer-events: none;
+            display: none;
         }
 
         .component {
             position: absolute;
-            background: var(--component-bg);
-            border: 2px solid var(--component-border);
-            border-radius: 12px;
-            padding: 16px 24px;
+            background: var(--white);
+            border: 3px solid var(--black);
+            border-radius: 8px;
+            padding: 12px 16px;
             cursor: move;
             user-select: none;
-            transition: box-shadow 0.2s;
-            min-width: 120px;
+            min-width: 100px;
             text-align: center;
-            font-size: 14px;
-            font-weight: 600;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
         }
 
         .component:hover {
-            box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+            background: repeating-linear-gradient(
+                0deg,
+                var(--white),
+                var(--white) 2px,
+                var(--black) 2px,
+                var(--black) 3px
+            );
         }
 
         .component.selected {
-            border-color: var(--accent-cyan);
-            box-shadow: 0 0 24px rgba(0, 240, 255, 0.5);
+            background: var(--black);
+            color: var(--white);
         }
 
         .component .port {
             position: absolute;
-            width: 12px;
-            height: 12px;
-            background: var(--accent-magenta);
-            border: 2px solid var(--bg-canvas);
-            border-radius: 50%;
+            width: 10px;
+            height: 10px;
+            background: var(--white);
+            border: 3px solid var(--black);
+            border-radius: 3px;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.1s;
             z-index: 10;
             opacity: 0;
         }
@@ -153,736 +228,371 @@
             opacity: 1;
         }
 
-        .component .port.connected {
-            opacity: 1;
-            background: var(--accent-cyan);
-        }
-
         .component .port:hover {
-            transform: scale(1.4);
-            background: var(--accent-cyan);
-            box-shadow: 0 0 12px var(--accent-cyan);
+            background: var(--black);
+            transform: scale(1.3);
         }
 
-        .component .port.connecting {
-            opacity: 1;
-            animation: pulse 1s infinite;
-        }
+        .component .port.top { top: -5px; left: 50%; transform: translateX(-50%); }
+        .component .port.right { right: -5px; top: 50%; transform: translateY(-50%); }
+        .component .port.bottom { bottom: -5px; left: 50%; transform: translateX(-50%); }
+        .component .port.left { left: -5px; top: 50%; transform: translateY(-50%); }
 
-        @keyframes pulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 0, 110, 0.7); }
-            50% { box-shadow: 0 0 0 8px rgba(255, 0, 110, 0); }
-        }
-
-        /* Properties Panel */
-        .properties {
-            background: var(--bg-secondary);
-            border-left: 1px solid var(--border);
-            padding: 24px;
-            overflow-y: auto;
-        }
-
-        .prop-group {
-            margin-bottom: 24px;
-        }
-
-        .prop-label {
-            font-size: 11px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--text-secondary);
-            margin-bottom: 8px;
-        }
-
-        .prop-input {
-            width: 100%;
-            background: var(--component-bg);
-            border: 1px solid var(--component-border);
-            color: var(--text-primary);
-            padding: 10px 12px;
-            border-radius: 6px;
-            font-family: inherit;
-            font-size: 13px;
-        }
-
-        .prop-input:focus {
-            outline: none;
-            border-color: var(--accent-cyan);
-        }
-
-        .export-section {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-top: auto;
-        }
-
-        .export-btn {
-            background: linear-gradient(135deg, var(--accent-magenta), var(--accent-cyan));
-            color: white;
-            border: none;
-            padding: 14px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-family: inherit;
-            font-size: 13px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            transition: transform 0.2s;
-        }
-
-        .export-btn:hover {
-            transform: translateY(-2px);
-        }
-
-        .export-btn:active {
-            transform: translateY(0);
-        }
-
-        .stats {
-            background: var(--component-bg);
-            padding: 16px;
-            border-radius: 8px;
-            font-size: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .stat-row {
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .stat-label {
-            color: var(--text-secondary);
-        }
-
-        /* Toolbar */
-        .toolbar {
+        .connection-label-input {
             position: absolute;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 8px;
-            display: flex;
-            gap: 4px;
-            z-index: 1000;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            padding: 4px 8px;
+            border: 3px solid var(--black);
+            background: var(--white);
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 4px;
         }
 
-        .toolbar-btn {
-            background: transparent;
-            border: none;
-            color: var(--text-primary);
-            padding: 10px 16px;
+        /* Right sidebar - Properties */
+        .properties {
+            background: var(--white);
+            border-left: 4px solid var(--black);
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .property {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .property label {
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .property input[type="text"] {
+            padding: 8px;
+            border: 3px solid var(--black);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 12px;
+            background: var(--white);
+        }
+
+        .property input[type="text"]:focus {
+            outline: none;
+            background: repeating-linear-gradient(
+                0deg,
+                var(--white),
+                var(--white) 2px,
+                #f0f0f0 2px,
+                #f0f0f0 4px
+            );
+        }
+
+        .history-item {
+            padding: 8px;
+            border: 2px solid var(--black);
             border-radius: 6px;
             cursor: pointer;
-            font-family: inherit;
-            font-size: 13px;
-            transition: all 0.2s;
+            font-size: 10px;
+            transition: all 0.1s;
         }
 
-        .toolbar-btn:hover {
-            background: var(--component-bg);
+        .history-item:hover {
+            background: var(--black);
+            color: var(--white);
         }
 
-        .toolbar-btn:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
-
-        .instructions {
-            background: var(--component-bg);
-            padding: 16px;
-            border-radius: 8px;
-            font-size: 12px;
-            line-height: 1.6;
-            color: var(--text-secondary);
-        }
-
-        .instructions strong {
-            color: var(--accent-cyan);
-        }
-
-        .kbd {
-            background: var(--bg-primary);
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 11px;
-            color: var(--accent-cyan);
-            border: 1px solid var(--border);
+        .info-text {
+            font-size: 9px;
+            color: #666;
+            padding: 4px;
+            text-align: center;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <!-- Sidebar -->
+        <!-- Left Sidebar - Tools -->
         <div class="sidebar">
-            <div class="logo">⚡ Schematic</div>
+            <div class="logo">Schematic Sketch</div>
             
-            <div class="instructions">
-                <strong>Quick Guide:</strong><br>
-                • Click canvas to add component<br>
-                • Drag components to move<br>
-                • Click port → Click another port<br>
-                • Click component/connection to edit<br><br>
-                <strong>Shortcuts:</strong><br>
-                • <span class="kbd">Ctrl+Z</span> Undo<br>
-                • <span class="kbd">Ctrl+Y</span> Redo<br>
-                • <span class="kbd">Del</span> or <span class="kbd">Ctrl+X</span> Delete<br>
-                • <span class="kbd">Esc</span> Cancel connection
+            <div class="section">
+                <div class="section-title">Tools</div>
+                <button class="btn" onclick="addComponent()">+ Add Component</button>
+                <button class="btn active" id="selectModeBtn" onclick="toggleSelectMode()">📐 Select Area</button>
+                <button class="btn" onclick="clearCanvas()">Clear All</button>
             </div>
 
             <div class="section">
-                <div class="section-title">Connection Color</div>
+                <div class="section-title">Line Style</div>
                 <div class="color-picker">
-                    <div class="color-option active" style="background: #2196f3" data-color="#2196f3" title="Blue"></div>
-                    <div class="color-option" style="background: #d32f2f" data-color="#d32f2f" title="Red"></div>
-                    <div class="color-option" style="background: #388e3c" data-color="#388e3c" title="Green"></div>
-                    <div class="color-option" style="background: #f57c00" data-color="#f57c00" title="Orange"></div>
-                    <div class="color-option" style="background: #7b1fa2" data-color="#7b1fa2" title="Purple"></div>
-                    <div class="color-option" style="background: #00796b" data-color="#00796b" title="Teal"></div>
-                    <div class="color-option" style="background: #fbc02d" data-color="#fbc02d" title="Yellow"></div>
-                    <div class="color-option" style="background: #424242" data-color="#424242" title="Gray"></div>
+                    <div class="color-option active" data-color="black" onclick="setLineStyle(&#39;black&#39;)"></div>
+                    <div class="color-option" data-color="white" onclick="setLineStyle(&#39;white&#39;)"></div>
+                    <div class="color-option" data-color="gray" onclick="setLineStyle(&#39;gray&#39;)"></div>
                 </div>
             </div>
 
-            <div class="stats">
-                <div class="stat-row">
-                    <span class="stat-label">Components:</span>
-                    <span id="compCount">0</span>
-                </div>
-                <div class="stat-row">
-                    <span class="stat-label">Connections:</span>
-                    <span id="connCount">0</span>
-                </div>
+            <div class="section">
+                <div class="section-title">Export</div>
+                <div class="info-text" id="exportInfo">Selection too small</div>
+                <button class="btn" onclick="exportPNG()">Export PNG</button>
+                <button class="btn" onclick="exportSVG()">Export SVG</button>
+                <button class="btn" onclick="exportJSON()">Export JSON</button>
+            </div>
+
+            <div class="section">
+                <div class="section-title">History</div>
+                <button class="btn" onclick="undo()">↶ Undo</button>
+                <button class="btn" onclick="redo()">↷ Redo</button>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Examples</div>
+                <button class="btn" onclick="loadExample()">Load Example</button>
             </div>
         </div>
 
         <!-- Canvas -->
         <div class="canvas-container">
-            <div class="toolbar">
-                <button class="toolbar-btn" onclick="undo()" id="undoBtn" disabled>↶ Undo</button>
-                <button class="toolbar-btn" onclick="redo()" id="redoBtn" disabled>↷ Redo</button>
-                <button class="toolbar-btn" onclick="clearCanvas()">Clear All</button>
-                <button class="toolbar-btn" onclick="loadExample()">Load Example</button>
-            </div>
-            <canvas id="canvas"></canvas>
-            <div id="components"></div>
-        </div>
+            <canvas id="canvas" width="2000" height="2000" class="selecting" style="cursor: crosshair;"></canvas>
+            <div class="selection-overlay" id="selectionOverlay" style="display: none; left: 1984px; top: 352px; width: 0px; height: 1px;"></div>
+        <div class="component" style="left: 242px; top: 284px;">CAMERA<div class="port top" data-port="top"></div><div class="port right" data-port="right"></div><div class="port bottom" data-port="bottom"></div><div class="port left" data-port="left"></div></div><div class="component" style="left: 467px; top: 283px;">TC358746<div class="port top" data-port="top"></div><div class="port right" data-port="right"></div><div class="port bottom" data-port="bottom"></div><div class="port left" data-port="left"></div></div><div class="component" style="left: 689px; top: 281px;">FPGA<div class="port top" data-port="top"></div><div class="port right" data-port="right"></div><div class="port bottom" data-port="bottom"></div><div class="port left" data-port="left"></div></div><div class="component" style="left: 577px; top: 483px;">iMX8<div class="port top" data-port="top"></div><div class="port right" data-port="right"></div><div class="port bottom" data-port="bottom"></div><div class="port left" data-port="left"></div></div></div>
 
-        <!-- Properties Panel -->
+        <!-- Right Sidebar - Properties -->
         <div class="properties">
-            <div class="section-title">Properties</div>
-            
-            <div class="prop-group">
-                <div class="prop-label">Component Name</div>
-                <input type="text" class="prop-input" id="compName" placeholder="Click a component to edit">
-            </div>
-
-            <div class="prop-group">
-                <div class="prop-label">Connection Label</div>
-                <input type="text" class="prop-input" id="connLabel" placeholder="Click a connection to edit">
-            </div>
-
-            <div class="export-section">
-                <div class="section-title" style="margin-bottom: 12px;">Export</div>
-                <button class="export-btn" onclick="exportPNG()">PNG Image</button>
-                <button class="export-btn" onclick="exportSVG()">SVG Vector</button>
-                <button class="export-btn" onclick="exportJSON()">JSON Data</button>
+            <div class="section">
+                <div class="section-title">Properties</div>
+                <div id="propertiesContent">
+                    <div class="property">
+                        <label>Connection Label</label>
+                        <input type="text" value="" onchange="updateConnectionLabel(this.value)">
+                    </div>
+                    <div class="property">
+                        <label>Style</label>
+                        <div class="color-picker">
+                            <div class="color-option active" data-color="black" onclick="updateConnectionStyle(&#39;black&#39;)"></div>
+                            <div class="color-option " data-color="white" onclick="updateConnectionStyle(&#39;white&#39;)"></div>
+                            <div class="color-option " data-color="gray" onclick="updateConnectionStyle(&#39;gray&#39;)"></div>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="deleteSelected()" style="margin-top: 12px;">
+                        Delete Connection
+                    </button>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
-        // State
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const selectionOverlay = document.getElementById('selectionOverlay');
+        const selectModeBtn = document.getElementById('selectModeBtn');
+        const exportInfo = document.getElementById('exportInfo');
+
         let components = [];
         let connections = [];
         let selectedComponent = null;
         let selectedConnection = null;
-        let currentColor = '#2196f3';
-        let connecting = null;
-        let isDragging = false;
+        let draggedComponent = null;
         let dragOffset = { x: 0, y: 0 };
-        let previewLine = null;
-        let componentCounter = 1;
-        
-        // Undo/Redo state
+        let isDrawingConnection = false;
+        let connectionStart = null;
+        let currentLineStyle = 'black';
         let history = [];
         let historyIndex = -1;
-        const MAX_HISTORY = 50;
 
-        // Canvas setup
-        const canvas = document.getElementById('canvas');
-        const ctx = canvas.getContext('2d');
-        const componentsDiv = document.getElementById('components');
+        // Selection mode variables
+        let isSelectMode = false;
+        let isSelecting = false;
+        let selectionStart = { x: 0, y: 0 };
+        let selectionEnd = { x: 0, y: 0 };
+        let exportSelection = null; // Stores the final selection rectangle
 
-        function resizeCanvas() {
-            canvas.width = canvas.parentElement.clientWidth;
-            canvas.height = canvas.parentElement.clientHeight;
-            redrawConnections();
-        }
-        resizeCanvas();
-        window.addEventListener('resize', resizeCanvas);
-
-        // Color selection
-        document.querySelectorAll('.color-option').forEach(opt => {
-            opt.addEventListener('click', () => {
-                document.querySelectorAll('.color-option').forEach(o => o.classList.remove('active'));
-                opt.classList.add('active');
-                currentColor = opt.dataset.color;
-            });
-        });
-
-        // History management
-        function saveState() {
-            // Remove any states after current index
-            history = history.slice(0, historyIndex + 1);
-            
-            // Save current state
-            const state = {
-                components: components.map(c => ({
-                    id: c.id,
-                    name: c.name,
-                    x: c.x,
-                    y: c.y,
-                    ports: JSON.parse(JSON.stringify(c.ports))
-                })),
-                connections: connections.map(c => ({
-                    id: c.id,
-                    fromId: c.from.component.id,
-                    fromPort: c.from.port,
-                    fromPortIndex: c.from.portIndex,
-                    toId: c.to.component.id,
-                    toPort: c.to.port,
-                    toPortIndex: c.to.portIndex,
-                    label: c.label,
-                    color: c.color
-                })),
-                componentCounter: componentCounter
-            };
-            
-            history.push(JSON.parse(JSON.stringify(state)));
-            
-            // Limit history size
-            if (history.length > MAX_HISTORY) {
-                history.shift();
-            } else {
-                historyIndex++;
-            }
-            
-            updateUndoRedoButtons();
-        }
-
-        function undo() {
-            if (historyIndex > 0) {
-                historyIndex--;
-                restoreState(history[historyIndex]);
-            }
-        }
-
-        function redo() {
-            if (historyIndex < history.length - 1) {
-                historyIndex++;
-                restoreState(history[historyIndex]);
-            }
-        }
-
-        function restoreState(state) {
-            // Clear current state
-            components.forEach(c => {
-                if (c.element && c.element.parentNode) {
-                    c.element.remove();
-                }
-            });
-            components = [];
-            connections = [];
-            
-            // Restore components
-            state.components.forEach(compData => {
-                const comp = new Component(compData.name, compData.x, compData.y);
-                comp.id = compData.id;
-                comp.ports = compData.ports || { left: [0], right: [0], top: [0], bottom: [0] };
-                components.push(comp);
-            });
-            
-            // Restore connections
-            state.connections.forEach(connData => {
-                const fromComp = components.find(c => c.id === connData.fromId);
-                const toComp = components.find(c => c.id === connData.toId);
-                
-                if (fromComp && toComp) {
-                    const conn = new Connection(
-                        { component: fromComp, port: connData.fromPort, portIndex: connData.fromPortIndex || 0 },
-                        { component: toComp, port: connData.toPort, portIndex: connData.toPortIndex || 0 },
-                        connData.label
-                    );
-                    conn.id = connData.id;
-                    conn.color = connData.color;
-                    connections.push(conn);
-                }
-            });
-            
-            // Update all component ports after connections are restored
-            components.forEach(comp => comp.updatePorts());
-            
-            componentCounter = state.componentCounter;
-            
-            selectedComponent = null;
-            selectedConnection = null;
-            document.getElementById('compName').value = '';
-            document.getElementById('connLabel').value = '';
-            
-            redrawConnections();
-            updateStats();
-            updateUndoRedoButtons();
-        }
-
-        function updateUndoRedoButtons() {
-            document.getElementById('undoBtn').disabled = historyIndex <= 0;
-            document.getElementById('redoBtn').disabled = historyIndex >= history.length - 1;
-        }
-
-        // Component class
         class Component {
             constructor(name, x, y) {
-                this.id = Date.now() + Math.random();
                 this.name = name;
                 this.x = x;
                 this.y = y;
-                this.width = 150;
+                this.width = 120;
                 this.height = 60;
-                this.ports = {
-                    left: [0],
-                    right: [0],
-                    top: [0],
-                    bottom: [0]
-                };
                 this.element = this.createElement();
             }
 
             createElement() {
                 const div = document.createElement('div');
                 div.className = 'component';
+                div.textContent = this.name;
                 div.style.left = this.x + 'px';
                 div.style.top = this.y + 'px';
-                div.textContent = this.name;
+                
+                ['top', 'right', 'bottom', 'left'].forEach(pos => {
+                    const port = document.createElement('div');
+                    port.className = `port ${pos}`;
+                    port.dataset.port = pos;
+                    port.addEventListener('mousedown', (e) => this.startConnection(e, pos));
+                    div.appendChild(port);
+                });
 
                 div.addEventListener('mousedown', (e) => {
-                    if (e.target.classList.contains('port')) return;
-                    this.startDrag(e);
+                    if (!isSelectMode && !e.target.classList.contains('port')) {
+                        this.startDrag(e);
+                    }
                 });
-
+                
                 div.addEventListener('click', (e) => {
-                    if (e.target.classList.contains('port')) return;
-                    this.select();
+                    if (!e.target.classList.contains('port') && !isSelectMode) {
+                        e.stopPropagation();
+                        selectComponent(this);
+                    }
                 });
 
-                componentsDiv.appendChild(div);
-                this.updatePorts();
+                document.querySelector('.canvas-container').appendChild(div);
                 return div;
             }
 
-            updatePorts() {
-                if (!this.element) return;
-                
-                // Remove old port elements
-                const oldPorts = this.element.querySelectorAll('.port');
-                oldPorts.forEach(p => p.remove());
-                
-                // Add port elements for each position
-                ['left', 'right', 'top', 'bottom'].forEach(pos => {
-                    if (!this.ports[pos]) {
-                        this.ports[pos] = [0];
-                    }
-                    
-                    this.ports[pos].forEach((portIndex, idx) => {
-                        const port = document.createElement('div');
-                        port.className = `port ${pos}`;
-                        port.dataset.position = pos;
-                        port.dataset.portIndex = portIndex;
-                        port.dataset.componentId = this.id;
-                        
-                        // Position the port
-                        const offset = this.calculatePortOffset(pos, idx, this.ports[pos].length);
-                        this.applyPortPosition(port, pos, offset);
-                        
-                        // Check if this port is connected
-                        const isConnected = this.isPortConnected(pos, portIndex);
-                        if (isConnected) {
-                            port.classList.add('connected');
-                        }
-                        
-                        port.addEventListener('click', (e) => {
-                            e.stopPropagation();
-                            this.handlePortClick(e, pos, portIndex);
-                        });
-                        
-                        this.element.appendChild(port);
-                    });
-                });
-            }
-
-            calculatePortOffset(position, index, total) {
-                if (total === 1) return 0.5;
-                const spacing = 1 / (total + 1);
-                return spacing * (index + 1);
-            }
-
-            applyPortPosition(portElement, position, offset) {
-                switch(position) {
-                    case 'left':
-                        portElement.style.left = '-6px';
-                        portElement.style.top = (offset * 100) + '%';
-                        portElement.style.transform = 'translateY(-50%)';
-                        break;
-                    case 'right':
-                        portElement.style.right = '-6px';
-                        portElement.style.top = (offset * 100) + '%';
-                        portElement.style.transform = 'translateY(-50%)';
-                        break;
-                    case 'top':
-                        portElement.style.top = '-6px';
-                        portElement.style.left = (offset * 100) + '%';
-                        portElement.style.transform = 'translateX(-50%)';
-                        break;
-                    case 'bottom':
-                        portElement.style.bottom = '-6px';
-                        portElement.style.left = (offset * 100) + '%';
-                        portElement.style.transform = 'translateX(-50%)';
-                        break;
-                }
-            }
-
-            isPortConnected(position, portIndex) {
-                return connections.some(conn => 
-                    (conn.from.component.id === this.id && conn.from.port === position && conn.from.portIndex === portIndex) ||
-                    (conn.to.component.id === this.id && conn.to.port === position && conn.to.portIndex === portIndex)
-                );
-            }
-
-            handlePortClick(e, position, portIndex) {
-                if (!connecting) {
-                    // Start connection
-                    connecting = { component: this, port: position, portIndex: portIndex };
-                    const pos = this.getPortPosition(position, portIndex);
-                    previewLine = {
-                        startX: pos.x,
-                        startY: pos.y,
-                        endX: pos.x,
-                        endY: pos.y,
-                        startPort: position
-                    };
-                    e.target.classList.add('connecting');
-                } else if (connecting.component.id !== this.id) {
-                    // End connection
-                    const conn = new Connection(
-                        connecting,
-                        { component: this, port: position, portIndex: portIndex },
-                        ''
-                    );
-                    connections.push(conn);
-                    
-                    // Add new port to the side that was just used
-                    const nextPortIndex = Math.max(...this.ports[position]) + 1;
-                    this.ports[position].push(nextPortIndex);
-                    
-                    const fromComp = connecting.component;
-                    const fromNextPortIndex = Math.max(...fromComp.ports[connecting.port]) + 1;
-                    fromComp.ports[connecting.port].push(fromNextPortIndex);
-                    
-                    this.updatePorts();
-                    fromComp.updatePorts();
-                    
-                    // Clean up
-                    document.querySelectorAll('.port.connecting').forEach(p => {
-                        p.classList.remove('connecting');
-                    });
-                    connecting = null;
-                    previewLine = null;
-                    
-                    saveState();
-                    redrawConnections();
-                    updateStats();
-                } else {
-                    // Clicked same component - cancel
-                    document.querySelectorAll('.port.connecting').forEach(p => {
-                        p.classList.remove('connecting');
-                    });
-                    connecting = null;
-                    previewLine = null;
-                    redrawConnections();
-                }
-            }
-
             startDrag(e) {
-                isDragging = true;
-                selectedComponent = this;
-                const rect = canvas.getBoundingClientRect();
-                dragOffset.x = e.clientX - rect.left - this.x;
-                dragOffset.y = e.clientY - rect.top - this.y;
-                this.select();
+                if (isSelectMode) return;
+                draggedComponent = this;
+                const rect = this.element.getBoundingClientRect();
+                dragOffset.x = e.clientX - rect.left;
+                dragOffset.y = e.clientY - rect.top;
+                e.preventDefault();
             }
 
-            drag(x, y) {
+            moveTo(x, y) {
                 this.x = x;
                 this.y = y;
-                if (this.element) {
-                    this.element.style.left = x + 'px';
-                    this.element.style.top = y + 'px';
-                }
-                redrawConnections();
+                this.element.style.left = x + 'px';
+                this.element.style.top = y + 'px';
+                redrawCanvas();
             }
 
-            select() {
-                document.querySelectorAll('.component').forEach(c => c.classList.remove('selected'));
-                if (this.element) {
-                    this.element.classList.add('selected');
-                }
-                selectedComponent = this;
-                selectedConnection = null;
-                document.getElementById('compName').value = this.name;
-                document.getElementById('connLabel').value = '';
-                redrawConnections();
+            startConnection(e, port) {
+                if (isSelectMode) return;
+                e.stopPropagation();
+                isDrawingConnection = true;
+                connectionStart = { component: this, port: port, portIndex: 0 };
+                canvas.style.cursor = 'crosshair';
             }
 
-            getPortPosition(position, portIndex) {
-                if (!this.element) {
-                    return { x: this.x + this.width / 2, y: this.y + this.height / 2 };
-                }
-                
+            getPortPosition(port, index = 0) {
                 const rect = this.element.getBoundingClientRect();
                 const canvasRect = canvas.getBoundingClientRect();
-                const centerX = rect.left - canvasRect.left + rect.width / 2;
-                const centerY = rect.top - canvasRect.top + rect.height / 2;
-
-                if (!this.ports[position]) {
-                    this.ports[position] = [0];
+                
+                let x, y;
+                switch(port) {
+                    case 'top':
+                        x = rect.left + rect.width / 2;
+                        y = rect.top;
+                        break;
+                    case 'right':
+                        x = rect.right;
+                        y = rect.top + rect.height / 2;
+                        break;
+                    case 'bottom':
+                        x = rect.left + rect.width / 2;
+                        y = rect.bottom;
+                        break;
+                    case 'left':
+                        x = rect.left;
+                        y = rect.top + rect.height / 2;
+                        break;
                 }
                 
-                const portArray = this.ports[position];
-                const index = portArray.indexOf(portIndex);
-                const offset = this.calculatePortOffset(position, index >= 0 ? index : 0, portArray.length);
+                return {
+                    x: x - canvasRect.left,
+                    y: y - canvasRect.top
+                };
+            }
 
-                switch(position) {
-                    case 'left':
-                        return { x: rect.left - canvasRect.left, y: rect.top - canvasRect.top + rect.height * offset };
-                    case 'right':
-                        return { x: rect.right - canvasRect.left, y: rect.top - canvasRect.top + rect.height * offset };
-                    case 'top':
-                        return { x: rect.left - canvasRect.left + rect.width * offset, y: rect.top - canvasRect.top };
-                    case 'bottom':
-                        return { x: rect.left - canvasRect.left + rect.width * offset, y: rect.bottom - canvasRect.top };
+            remove() {
+                this.element.remove();
+                const index = components.indexOf(this);
+                if (index > -1) {
+                    components.splice(index, 1);
                 }
+                connections = connections.filter(c => 
+                    c.from.component !== this && c.to.component !== this
+                );
+                redrawCanvas();
+                saveState();
             }
         }
 
-        // Connection class
         class Connection {
-            constructor(from, to, label = '') {
-                this.id = Date.now() + Math.random();
+            constructor(from, to, label = '', style = 'black') {
                 this.from = from;
                 this.to = to;
                 this.label = label;
-                this.color = currentColor;
+                this.style = style;
             }
 
-            draw(isSelected = false) {
+            getPointOnCurve(x1, y1, cx1, cy1, cx2, cy2, x2, y2, t) {
+                const t2 = t * t;
+                const t3 = t2 * t;
+                const mt = 1 - t;
+                const mt2 = mt * mt;
+                const mt3 = mt2 * mt;
+                
+                return {
+                    x: mt3 * x1 + 3 * mt2 * t * cx1 + 3 * mt * t2 * cx2 + t3 * x2,
+                    y: mt3 * y1 + 3 * mt2 * t * cy1 + 3 * mt * t2 * cy2 + t3 * y2
+                };
+            }
+
+            draw() {
                 const start = this.from.component.getPortPosition(this.from.port, this.from.portIndex);
                 const end = this.to.component.getPortPosition(this.to.port, this.to.portIndex);
-
-                // Calculate control points for bezier curve
+                
                 const dx = end.x - start.x;
                 const dy = end.y - start.y;
                 const distance = Math.sqrt(dx * dx + dy * dy);
-                const curvature = Math.min(distance * 0.4, 100);
+                const curvature = Math.min(distance * 0.4, 80);
 
                 let cp1x, cp1y, cp2x, cp2y;
-
-                // Control points based on port directions
+                
                 switch(this.from.port) {
-                    case 'right':
-                        cp1x = start.x + curvature;
-                        cp1y = start.y;
-                        break;
-                    case 'left':
-                        cp1x = start.x - curvature;
-                        cp1y = start.y;
-                        break;
-                    case 'bottom':
-                        cp1x = start.x;
-                        cp1y = start.y + curvature;
-                        break;
-                    case 'top':
-                        cp1x = start.x;
-                        cp1y = start.y - curvature;
-                        break;
+                    case 'right': cp1x = start.x + curvature; cp1y = start.y; break;
+                    case 'left': cp1x = start.x - curvature; cp1y = start.y; break;
+                    case 'bottom': cp1x = start.x; cp1y = start.y + curvature; break;
+                    case 'top': cp1x = start.x; cp1y = start.y - curvature; break;
                 }
 
                 switch(this.to.port) {
-                    case 'right':
-                        cp2x = end.x + curvature;
-                        cp2y = end.y;
-                        break;
-                    case 'left':
-                        cp2x = end.x - curvature;
-                        cp2y = end.y;
-                        break;
-                    case 'bottom':
-                        cp2x = end.x;
-                        cp2y = end.y + curvature;
-                        break;
-                    case 'top':
-                        cp2x = end.x;
-                        cp2y = end.y - curvature;
-                        break;
+                    case 'right': cp2x = end.x + curvature; cp2y = end.y; break;
+                    case 'left': cp2x = end.x - curvature; cp2y = end.y; break;
+                    case 'bottom': cp2x = end.x; cp2y = end.y + curvature; break;
+                    case 'top': cp2x = end.x; cp2y = end.y - curvature; break;
                 }
 
-                // Draw selection highlight if selected
-                if (isSelected) {
-                    ctx.strokeStyle = '#00f0ff';
-                    ctx.lineWidth = 7;
-                    ctx.globalAlpha = 0.3;
-                    ctx.lineCap = 'round';
-                    ctx.beginPath();
-                    ctx.moveTo(start.x, start.y);
-                    ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, end.x, end.y);
-                    ctx.stroke();
-                    ctx.globalAlpha = 1;
-                }
-
-                // Draw bezier curve
-                ctx.strokeStyle = this.color;
+                ctx.strokeStyle = this.style === 'white' ? '#fff' : '#000';
                 ctx.lineWidth = 3;
-                ctx.lineCap = 'round';
+                ctx.lineCap = 'square';
+                if (this.style === 'gray') ctx.setLineDash([6, 6]);
+                
                 ctx.beginPath();
                 ctx.moveTo(start.x, start.y);
                 ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, end.x, end.y);
                 ctx.stroke();
+                ctx.setLineDash([]);
 
-                // Draw arrowhead at end
-                const t = 0.95;
-                const arrow = this.getPointOnCurve(start.x, start.y, cp1x, cp1y, cp2x, cp2y, end.x, end.y, t);
-                const angle = Math.atan2(end.y - arrow.y, end.x - arrow.x);
-                const arrowLength = 15;
-                const arrowWidth = 8;
-
-                ctx.fillStyle = this.color;
+                // Draw arrowhead
+                const angle = Math.atan2(end.y - cp2y, end.x - cp2x);
+                ctx.fillStyle = this.style === 'white' ? '#fff' : '#000';
                 ctx.beginPath();
                 ctx.moveTo(end.x, end.y);
                 ctx.lineTo(
-                    end.x - arrowLength * Math.cos(angle) - arrowWidth * Math.sin(angle),
-                    end.y - arrowLength * Math.sin(angle) + arrowWidth * Math.cos(angle)
+                    end.x - 12 * Math.cos(angle) - 8 * Math.sin(angle),
+                    end.y - 12 * Math.sin(angle) + 8 * Math.cos(angle)
                 );
                 ctx.lineTo(
-                    end.x - arrowLength * Math.cos(angle) + arrowWidth * Math.sin(angle),
-                    end.y - arrowLength * Math.sin(angle) - arrowWidth * Math.cos(angle)
+                    end.x - 12 * Math.cos(angle) + 8 * Math.sin(angle),
+                    end.y - 12 * Math.sin(angle) - 8 * Math.cos(angle)
                 );
                 ctx.closePath();
                 ctx.fill();
@@ -890,437 +600,570 @@
                 // Draw label
                 if (this.label) {
                     const mid = this.getPointOnCurve(start.x, start.y, cp1x, cp1y, cp2x, cp2y, end.x, end.y, 0.5);
-
-                    ctx.fillStyle = 'rgba(26, 31, 58, 0.9)';
-                    ctx.font = '12px monospace';
+                    
+                    ctx.fillStyle = '#fff';
+                    ctx.strokeStyle = '#000';
+                    ctx.lineWidth = 3;
+                    ctx.font = 'bold 11px "Courier New"';
                     const metrics = ctx.measureText(this.label);
-                    const padding = 6;
+                    const padding = 4;
+                    
                     ctx.fillRect(
-                        mid.x - metrics.width / 2 - padding,
+                        mid.x - metrics.width/2 - padding,
                         mid.y - 8 - padding,
-                        metrics.width + padding * 2,
-                        16 + padding * 2
+                        metrics.width + padding*2,
+                        16 + padding*2
                     );
-
-                    ctx.fillStyle = '#e8eaed';
+                    ctx.strokeRect(
+                        mid.x - metrics.width/2 - padding,
+                        mid.y - 8 - padding,
+                        metrics.width + padding*2,
+                        16 + padding*2
+                    );
+                    
+                    ctx.fillStyle = '#000';
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
                     ctx.fillText(this.label, mid.x, mid.y);
                 }
             }
 
-            getPointOnCurve(x0, y0, x1, y1, x2, y2, x3, y3, t) {
-                const cx = 3 * (x1 - x0);
-                const bx = 3 * (x2 - x1) - cx;
-                const ax = x3 - x0 - cx - bx;
-                const cy = 3 * (y1 - y0);
-                const by = 3 * (y2 - y1) - cy;
-                const ay = y3 - y0 - cy - by;
-
-                const tSquared = t * t;
-                const tCubed = tSquared * t;
-
-                return {
-                    x: (ax * tCubed) + (bx * tSquared) + (cx * t) + x0,
-                    y: (ay * tCubed) + (by * tSquared) + (cy * t) + y0
-                };
-            }
-        }
-
-        function addComponent(x, y, name = null) {
-            if (!name) {
-                name = `Component ${componentCounter++}`;
-            }
-            const comp = new Component(name, x - 75, y - 30);
-            components.push(comp);
-            saveState();
-            updateStats();
-            return comp;
-        }
-
-        function redrawConnections() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            // Draw non-selected connections first
-            connections.forEach(conn => {
-                if (selectedConnection && conn.id === selectedConnection.id) return;
-                conn.draw(false);
-            });
-            
-            // Draw selected connection on top with highlight
-            if (selectedConnection) {
-                selectedConnection.draw(true);
-            }
-            
-            // Draw preview line if connecting
-            if (previewLine) {
-                const start = previewLine;
-                const end = { x: previewLine.endX, y: previewLine.endY };
+            isNear(x, y, threshold = 10) {
+                const start = this.from.component.getPortPosition(this.from.port, this.from.portIndex);
+                const end = this.to.component.getPortPosition(this.to.port, this.to.portIndex);
                 
-                const dx = end.x - start.startX;
-                const dy = end.y - start.startY;
-                const distance = Math.sqrt(dx * dx + dy * dy);
-                const curvature = Math.min(distance * 0.4, 100);
-
-                let cp1x, cp1y;
-                
-                switch(start.startPort) {
-                    case 'right':
-                        cp1x = start.startX + curvature;
-                        cp1y = start.startY;
-                        break;
-                    case 'left':
-                        cp1x = start.startX - curvature;
-                        cp1y = start.startY;
-                        break;
-                    case 'bottom':
-                        cp1x = start.startX;
-                        cp1y = start.startY + curvature;
-                        break;
-                    case 'top':
-                        cp1x = start.startX;
-                        cp1y = start.startY - curvature;
-                        break;
-                }
-
-                ctx.strokeStyle = currentColor;
-                ctx.lineWidth = 3;
-                ctx.lineCap = 'round';
-                ctx.setLineDash([5, 5]);
-                ctx.beginPath();
-                ctx.moveTo(start.startX, start.startY);
-                ctx.quadraticCurveTo(cp1x, cp1y, end.x, end.y);
-                ctx.stroke();
-                ctx.setLineDash([]);
-            }
-        }
-
-        function updateStats() {
-            document.getElementById('compCount').textContent = components.length;
-            document.getElementById('connCount').textContent = connections.length;
-        }
-
-        // Canvas click to add component
-        canvas.addEventListener('click', (e) => {
-            if (connecting || isDragging) return;
-            
-            const rect = canvas.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            
-            // Check if clicked near a connection
-            let clickedConnection = null;
-            let minDist = 15;
-            
-            for (let conn of connections) {
-                const start = conn.from.component.getPortPosition(conn.from.port, conn.from.portIndex);
-                const end = conn.to.component.getPortPosition(conn.to.port, conn.to.portIndex);
-                const dist = distanceToLineSegment(x, y, start.x, start.y, end.x, end.y);
-                
-                if (dist < minDist) {
-                    minDist = dist;
-                    clickedConnection = conn;
-                }
-            }
-            
-            if (clickedConnection) {
-                selectedConnection = clickedConnection;
-                selectedComponent = null;
-                document.querySelectorAll('.component').forEach(c => c.classList.remove('selected'));
-                document.getElementById('connLabel').value = clickedConnection.label;
-                document.getElementById('compName').value = '';
-                redrawConnections();
-            } else {
-                const comp = addComponent(x, y);
-                comp.select();
-            }
-        });
-
-        canvas.addEventListener('mousemove', (e) => {
-            const rect = canvas.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            
-            if (previewLine) {
-                previewLine.endX = x;
-                previewLine.endY = y;
-                redrawConnections();
-            }
-        });
-
-        document.addEventListener('mousemove', (e) => {
-            if (isDragging && selectedComponent) {
-                const rect = canvas.getBoundingClientRect();
-                selectedComponent.drag(
-                    e.clientX - rect.left - dragOffset.x,
-                    e.clientY - rect.top - dragOffset.y
-                );
-            }
-        });
-
-        document.addEventListener('mouseup', () => {
-            if (isDragging) {
-                saveState();
-            }
-            isDragging = false;
-        });
-
-        // Keyboard shortcuts
-        document.addEventListener('keydown', (e) => {
-            // Undo: Ctrl+Z
-            if (e.ctrlKey && e.key === 'z' && !e.shiftKey) {
-                e.preventDefault();
-                undo();
-            }
-            // Redo: Ctrl+Y
-            else if (e.ctrlKey && e.key === 'y') {
-                e.preventDefault();
-                redo();
-            }
-            // Delete: Delete or Ctrl+X
-            else if (e.key === 'Delete' || (e.ctrlKey && e.key === 'x')) {
-                e.preventDefault();
-                deleteSelected();
-            }
-            // Cancel connection: Escape
-            else if (e.key === 'Escape' && connecting) {
-                document.querySelectorAll('.port.connecting').forEach(p => {
-                    p.classList.remove('connecting');
-                });
-                connecting = null;
-                previewLine = null;
-                redrawConnections();
-            }
-        });
-
-        // Properties
-        document.getElementById('compName').addEventListener('input', (e) => {
-            if (selectedComponent) {
-                selectedComponent.name = e.target.value;
-                selectedComponent.element.childNodes[0].textContent = e.target.value;
-                saveState();
-            }
-        });
-
-        document.getElementById('connLabel').addEventListener('input', (e) => {
-            if (selectedConnection) {
-                selectedConnection.label = e.target.value;
-                redrawConnections();
-                saveState();
-            }
-        });
-
-        // Actions
-        function clearCanvas() {
-            if (confirm('Clear all components and connections?')) {
-                components.forEach(c => c.element.remove());
-                components = [];
-                connections = [];
-                componentCounter = 1;
-                history = [];
-                historyIndex = -1;
-                saveState();
-                redrawConnections();
-                updateStats();
-                document.getElementById('compName').value = '';
-                document.getElementById('connLabel').value = '';
-                updateUndoRedoButtons();
-            }
-        }
-
-        function deleteSelected() {
-            if (selectedComponent) {
-                components = components.filter(c => c.id !== selectedComponent.id);
-                connections = connections.filter(conn => 
-                    conn.from.component.id !== selectedComponent.id && 
-                    conn.to.component.id !== selectedComponent.id
-                );
-                selectedComponent.element.remove();
-                selectedComponent = null;
-                document.getElementById('compName').value = '';
-                saveState();
-                redrawConnections();
-                updateStats();
-            } else if (selectedConnection) {
-                connections = connections.filter(c => c.id !== selectedConnection.id);
-                
-                // Update port visibility for affected components
-                selectedConnection.from.component.updatePorts();
-                selectedConnection.to.component.updatePorts();
-                
-                selectedConnection = null;
-                document.getElementById('connLabel').value = '';
-                saveState();
-                redrawConnections();
-                updateStats();
-            }
-        }
-
-        function loadExample() {
-            componentCounter = 1;
-            
-            const camera = addComponent(175, 250, 'CAMERA');
-            const tc358746 = addComponent(425, 250, 'TC358746');
-            const fpga = addComponent(675, 250, 'FPGA');
-            const imx8 = addComponent(175, 450, 'iMX8');
-            
-            const conn1 = new Connection(
-                { component: camera, port: 'right', portIndex: 0 },
-                { component: tc358746, port: 'left', portIndex: 0 },
-                'LVDS'
-            );
-            conn1.color = '#d32f2f';
-            connections.push(conn1);
-            
-            const conn2 = new Connection(
-                { component: tc358746, port: 'right', portIndex: 0 },
-                { component: fpga, port: 'left', portIndex: 0 },
-                'MIPI-CSI'
-            );
-            conn2.color = '#388e3c';
-            connections.push(conn2);
-            
-            const conn3 = new Connection(
-                { component: imx8, port: 'top', portIndex: 0 },
-                { component: tc358746, port: 'bottom', portIndex: 0 },
-                'I2C'
-            );
-            conn3.color = '#7b1fa2';
-            connections.push(conn3);
-            
-            const conn4 = new Connection(
-                { component: imx8, port: 'right', portIndex: 0 },
-                { component: fpga, port: 'bottom', portIndex: 0 },
-                'UART'
-            );
-            conn4.color = '#f57c00';
-            connections.push(conn4);
-            
-            // Add extra ports for used sides
-            [camera, tc358746, fpga, imx8].forEach(comp => {
-                ['left', 'right', 'top', 'bottom'].forEach(side => {
-                    const hasConnection = connections.some(conn =>
-                        (conn.from.component.id === comp.id && conn.from.port === side) ||
-                        (conn.to.component.id === comp.id && conn.to.port === side)
-                    );
-                    if (hasConnection && comp.ports[side].length === 1) {
-                        comp.ports[side].push(1);
-                    }
-                });
-                comp.updatePorts();
-            });
-            
-            saveState();
-            redrawConnections();
-            updateStats();
-        }
-
-        function distanceToLineSegment(px, py, x1, y1, x2, y2) {
-            const dx = x2 - x1;
-            const dy = y2 - y1;
-            const lengthSquared = dx * dx + dy * dy;
-            
-            if (lengthSquared === 0) {
-                return Math.hypot(px - x1, py - y1);
-            }
-            
-            let t = ((px - x1) * dx + (py - y1) * dy) / lengthSquared;
-            t = Math.max(0, Math.min(1, t));
-            
-            const projX = x1 + t * dx;
-            const projY = y1 + t * dy;
-            
-            return Math.hypot(px - projX, py - projY);
-        }
-
-        function exportPNG() {
-            const tempCanvas = document.createElement('canvas');
-            tempCanvas.width = canvas.width;
-            tempCanvas.height = canvas.height;
-            const tempCtx = tempCanvas.getContext('2d');
-            
-            tempCtx.fillStyle = '#1a1f3a';
-            tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
-            
-            connections.forEach(conn => {
-                const start = conn.from.component.getPortPosition(conn.from.port, conn.from.portIndex);
-                const end = conn.to.component.getPortPosition(conn.to.port, conn.to.portIndex);
                 const dx = end.x - start.x;
                 const dy = end.y - start.y;
                 const distance = Math.sqrt(dx * dx + dy * dy);
-                const curvature = Math.min(distance * 0.4, 100);
+                const curvature = Math.min(distance * 0.4, 80);
 
                 let cp1x, cp1y, cp2x, cp2y;
-
-                switch(conn.from.port) {
+                switch(this.from.port) {
                     case 'right': cp1x = start.x + curvature; cp1y = start.y; break;
                     case 'left': cp1x = start.x - curvature; cp1y = start.y; break;
                     case 'bottom': cp1x = start.x; cp1y = start.y + curvature; break;
                     case 'top': cp1x = start.x; cp1y = start.y - curvature; break;
                 }
-
-                switch(conn.to.port) {
+                switch(this.to.port) {
                     case 'right': cp2x = end.x + curvature; cp2y = end.y; break;
                     case 'left': cp2x = end.x - curvature; cp2y = end.y; break;
                     case 'bottom': cp2x = end.x; cp2y = end.y + curvature; break;
                     case 'top': cp2x = end.x; cp2y = end.y - curvature; break;
                 }
 
-                tempCtx.strokeStyle = conn.color;
-                tempCtx.lineWidth = 3;
-                tempCtx.lineCap = 'round';
-                tempCtx.beginPath();
-                tempCtx.moveTo(start.x, start.y);
-                tempCtx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, end.x, end.y);
-                tempCtx.stroke();
+                for (let t = 0; t <= 1; t += 0.02) {
+                    const point = this.getPointOnCurve(start.x, start.y, cp1x, cp1y, cp2x, cp2y, end.x, end.y, t);
+                    const dist = Math.sqrt((point.x - x) ** 2 + (point.y - y) ** 2);
+                    if (dist < threshold) return true;
+                }
+                return false;
+            }
 
-                const angle = Math.atan2(end.y - cp2y, end.x - cp2x);
-                const arrowLength = 15;
-                const arrowWidth = 8;
-                tempCtx.fillStyle = conn.color;
+            remove() {
+                const index = connections.indexOf(this);
+                if (index > -1) {
+                    connections.splice(index, 1);
+                }
+                redrawCanvas();
+                saveState();
+            }
+        }
+
+        function toggleSelectMode() {
+            isSelectMode = !isSelectMode;
+            selectModeBtn.classList.toggle('active', isSelectMode);
+            
+            if (isSelectMode) {
+                canvas.classList.add('selecting');
+                exportInfo.textContent = 'Selection: Draw area to export';
+            } else {
+                canvas.classList.remove('selecting');
+                selectionOverlay.style.display = 'none';
+                if (exportSelection) {
+                    exportInfo.textContent = `Selected: ${Math.round(exportSelection.width)}×${Math.round(exportSelection.height)}px`;
+                } else {
+                    exportInfo.textContent = 'Auto: Full schematic';
+                }
+            }
+        }
+
+        function addComponent() {
+            const name = prompt('Component name:', `Block ${components.length + 1}`);
+            if (name) {
+                const comp = new Component(name, 100 + components.length * 20, 100 + components.length * 20);
+                components.push(comp);
+                saveState();
+            }
+        }
+
+        function clearCanvas() {
+            if (confirm('Clear all components and connections?')) {
+                components.forEach(c => c.element.remove());
+                components = [];
+                connections = [];
+                exportSelection = null;
+                selectionOverlay.style.display = 'none';
+                exportInfo.textContent = 'Auto: Full schematic';
+                redrawCanvas();
+                saveState();
+            }
+        }
+
+        function setLineStyle(style) {
+            currentLineStyle = style;
+            document.querySelectorAll('.color-option').forEach(opt => {
+                opt.classList.toggle('active', opt.dataset.color === style);
+            });
+        }
+
+        function selectComponent(comp) {
+            if (selectedComponent) {
+                selectedComponent.element.classList.remove('selected');
+            }
+            selectedComponent = comp;
+            selectedConnection = null;
+            comp.element.classList.add('selected');
+            updatePropertiesPanel();
+        }
+
+        function selectConnection(conn) {
+            if (selectedComponent) {
+                selectedComponent.element.classList.remove('selected');
+            }
+            selectedComponent = null;
+            selectedConnection = conn;
+            updatePropertiesPanel();
+        }
+
+        function updatePropertiesPanel() {
+            const panel = document.getElementById('propertiesContent');
+            
+            if (selectedComponent) {
+                panel.innerHTML = `
+                    <div class="property">
+                        <label>Component Name</label>
+                        <input type="text" value="${selectedComponent.name}" 
+                               onchange="updateComponentName(this.value)">
+                    </div>
+                    <button class="btn" onclick="deleteSelected()" style="margin-top: 12px;">
+                        Delete Component
+                    </button>
+                `;
+            } else if (selectedConnection) {
+                panel.innerHTML = `
+                    <div class="property">
+                        <label>Connection Label</label>
+                        <input type="text" value="${selectedConnection.label}" 
+                               onchange="updateConnectionLabel(this.value)">
+                    </div>
+                    <div class="property">
+                        <label>Style</label>
+                        <div class="color-picker">
+                            <div class="color-option ${selectedConnection.style === 'black' ? 'active' : ''}" 
+                                 data-color="black" onclick="updateConnectionStyle('black')"></div>
+                            <div class="color-option ${selectedConnection.style === 'white' ? 'active' : ''}" 
+                                 data-color="white" onclick="updateConnectionStyle('white')"></div>
+                            <div class="color-option ${selectedConnection.style === 'gray' ? 'active' : ''}" 
+                                 data-color="gray" onclick="updateConnectionStyle('gray')"></div>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="deleteSelected()" style="margin-top: 12px;">
+                        Delete Connection
+                    </button>
+                `;
+            } else {
+                panel.innerHTML = `
+                    <p style="font-size: 10px; text-align: center; color: #666;">
+                        Select a component or connection to edit properties
+                    </p>
+                `;
+            }
+        }
+
+        function updateComponentName(name) {
+            if (selectedComponent) {
+                selectedComponent.name = name;
+                selectedComponent.element.textContent = name;
+                ['top', 'right', 'bottom', 'left'].forEach(pos => {
+                    const port = document.createElement('div');
+                    port.className = `port ${pos}`;
+                    port.dataset.port = pos;
+                    port.addEventListener('mousedown', (e) => selectedComponent.startConnection(e, pos));
+                    selectedComponent.element.appendChild(port);
+                });
+                saveState();
+            }
+        }
+
+        function updateConnectionLabel(label) {
+            if (selectedConnection) {
+                selectedConnection.label = label;
+                redrawCanvas();
+                saveState();
+            }
+        }
+
+        function updateConnectionStyle(style) {
+            if (selectedConnection) {
+                selectedConnection.style = style;
+                redrawCanvas();
+                updatePropertiesPanel();
+                saveState();
+            }
+        }
+
+        function deleteSelected() {
+            if (selectedComponent) {
+                selectedComponent.remove();
+                selectedComponent = null;
+                updatePropertiesPanel();
+            } else if (selectedConnection) {
+                selectedConnection.remove();
+                selectedConnection = null;
+                updatePropertiesPanel();
+            }
+        }
+
+        function redrawCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            connections.forEach(conn => conn.draw());
+            
+            if (isDrawingConnection && connectionStart) {
+                const start = connectionStart.component.getPortPosition(connectionStart.port);
+                ctx.strokeStyle = currentLineStyle === 'white' ? '#fff' : '#000';
+                ctx.lineWidth = 3;
+                ctx.setLineDash(currentLineStyle === 'gray' ? [6, 6] : []);
+                ctx.beginPath();
+                ctx.moveTo(start.x, start.y);
+                ctx.lineTo(mouseX, mouseY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        }
+
+        let mouseX = 0, mouseY = 0;
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            mouseX = e.clientX - rect.left;
+            mouseY = e.clientY - rect.top;
+            
+            if (isSelectMode && isSelecting) {
+                selectionEnd = { x: mouseX, y: mouseY };
+                updateSelectionOverlay();
+            } else if (isDrawingConnection) {
+                redrawCanvas();
+            }
+        });
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (isSelectMode) {
+                const rect = canvas.getBoundingClientRect();
+                isSelecting = true;
+                selectionStart = {
+                    x: e.clientX - rect.left,
+                    y: e.clientY - rect.top
+                };
+                selectionEnd = { ...selectionStart };
+                selectionOverlay.style.display = 'block';
+                updateSelectionOverlay();
+            }
+        });
+
+        canvas.addEventListener('mouseup', (e) => {
+            if (isSelectMode && isSelecting) {
+                isSelecting = false;
+                const rect = canvas.getBoundingClientRect();
+                const x = Math.min(selectionStart.x, selectionEnd.x);
+                const y = Math.min(selectionStart.y, selectionEnd.y);
+                const width = Math.abs(selectionEnd.x - selectionStart.x);
+                const height = Math.abs(selectionEnd.y - selectionStart.y);
+                
+                if (width > 10 && height > 10) {
+                    exportSelection = { x, y, width, height };
+                    exportInfo.textContent = `Selected: ${Math.round(width)}×${Math.round(height)}px`;
+                } else {
+                    exportSelection = null;
+                    selectionOverlay.style.display = 'none';
+                    exportInfo.textContent = 'Selection too small';
+                }
+            }
+        });
+
+        function updateSelectionOverlay() {
+            const x = Math.min(selectionStart.x, selectionEnd.x);
+            const y = Math.min(selectionStart.y, selectionEnd.y);
+            const width = Math.abs(selectionEnd.x - selectionStart.x);
+            const height = Math.abs(selectionEnd.y - selectionStart.y);
+            
+            selectionOverlay.style.left = x + 'px';
+            selectionOverlay.style.top = y + 'px';
+            selectionOverlay.style.width = width + 'px';
+            selectionOverlay.style.height = height + 'px';
+        }
+
+        canvas.addEventListener('click', (e) => {
+            if (isSelectMode) return;
+            
+            if (isDrawingConnection) {
+                isDrawingConnection = false;
+                connectionStart = null;
+                canvas.style.cursor = 'crosshair';
+                redrawCanvas();
+                return;
+            }
+
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            let clickedConnection = null;
+            for (let conn of connections) {
+                if (conn.isNear(x, y)) {
+                    clickedConnection = conn;
+                    break;
+                }
+            }
+
+            if (clickedConnection) {
+                selectConnection(clickedConnection);
+            } else {
+                if (selectedComponent) {
+                    selectedComponent.element.classList.remove('selected');
+                }
+                selectedComponent = null;
+                selectedConnection = null;
+                updatePropertiesPanel();
+            }
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (draggedComponent && !isSelectMode) {
+                const canvasRect = canvas.getBoundingClientRect();
+                draggedComponent.moveTo(
+                    e.clientX - canvasRect.left - dragOffset.x,
+                    e.clientY - canvasRect.top - dragOffset.y
+                );
+            }
+        });
+
+        document.addEventListener('mouseup', (e) => {
+            if (draggedComponent) {
+                draggedComponent = null;
+                saveState();
+            }
+            
+            if (isDrawingConnection) {
+                const target = e.target;
+                if (target.classList.contains('port') && target.parentElement.classList.contains('component')) {
+                    const targetComp = components.find(c => c.element === target.parentElement);
+                    const targetPort = target.dataset.port;
+                    
+                    if (targetComp && targetComp !== connectionStart.component) {
+                        const conn = new Connection(
+                            connectionStart,
+                            { component: targetComp, port: targetPort, portIndex: 0 },
+                            '',
+                            currentLineStyle
+                        );
+                        connections.push(conn);
+                        saveState();
+                    }
+                }
+                
+                isDrawingConnection = false;
+                connectionStart = null;
+                canvas.style.cursor = 'crosshair';
+                redrawCanvas();
+            }
+        });
+
+        function saveState() {
+            const state = {
+                components: components.map(c => ({
+                    name: c.name,
+                    x: c.x,
+                    y: c.y
+                })),
+                connections: connections.map(c => ({
+                    from: { component: components.indexOf(c.from.component), port: c.from.port },
+                    to: { component: components.indexOf(c.to.component), port: c.to.port },
+                    label: c.label,
+                    style: c.style
+                }))
+            };
+            
+            history = history.slice(0, historyIndex + 1);
+            history.push(JSON.stringify(state));
+            historyIndex++;
+        }
+
+        function undo() {
+            if (historyIndex > 0) {
+                historyIndex--;
+                loadState(JSON.parse(history[historyIndex]));
+            }
+        }
+
+        function redo() {
+            if (historyIndex < history.length - 1) {
+                historyIndex++;
+                loadState(JSON.parse(history[historyIndex]));
+            }
+        }
+
+        function loadState(state) {
+            components.forEach(c => c.element.remove());
+            components = [];
+            connections = [];
+            
+            state.components.forEach(data => {
+                const comp = new Component(data.name, data.x, data.y);
+                components.push(comp);
+            });
+            
+            state.connections.forEach(data => {
+                const conn = new Connection(
+                    { component: components[data.from.component], port: data.from.port, portIndex: 0 },
+                    { component: components[data.to.component], port: data.to.port, portIndex: 0 },
+                    data.label,
+                    data.style
+                );
+                connections.push(conn);
+            });
+            
+            redrawCanvas();
+        }
+
+        function exportPNG() {
+            let bounds;
+            
+            if (exportSelection) {
+                // Use selected area
+                bounds = {
+                    minX: exportSelection.x,
+                    minY: exportSelection.y,
+                    maxX: exportSelection.x + exportSelection.width,
+                    maxY: exportSelection.y + exportSelection.height
+                };
+            } else {
+                // Auto-detect content bounds
+                let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+                
+                components.forEach(comp => {
+                    const rect = comp.element.getBoundingClientRect();
+                    const canvasRect = canvas.getBoundingClientRect();
+                    const x = rect.left - canvasRect.left;
+                    const y = rect.top - canvasRect.top;
+                    
+                    minX = Math.min(minX, x);
+                    minY = Math.min(minY, y);
+                    maxX = Math.max(maxX, x + comp.width);
+                    maxY = Math.max(maxY, y + comp.height);
+                });
+                
+                const padding = 20;
+                bounds = {
+                    minX: Math.max(0, minX - padding),
+                    minY: Math.max(0, minY - padding),
+                    maxX: Math.min(canvas.width, maxX + padding),
+                    maxY: Math.min(canvas.height, maxY + padding)
+                };
+            }
+            
+            const width = bounds.maxX - bounds.minX;
+            const height = bounds.maxY - bounds.minY;
+            
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = width;
+            tempCanvas.height = height;
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            // Transparent background - don't fill with white
+            
+            // Draw connections
+            connections.forEach(conn => {
+                const start = conn.from.component.getPortPosition(conn.from.port, conn.from.portIndex);
+                const end = conn.to.component.getPortPosition(conn.to.port, conn.to.portIndex);
+                
+                const startX = start.x - bounds.minX;
+                const startY = start.y - bounds.minY;
+                const endX = end.x - bounds.minX;
+                const endY = end.y - bounds.minY;
+                
+                const dx = endX - startX;
+                const dy = endY - startY;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const curvature = Math.min(distance * 0.4, 80);
+
+                let cp1x, cp1y, cp2x, cp2y;
+                switch(conn.from.port) {
+                    case 'right': cp1x = startX + curvature; cp1y = startY; break;
+                    case 'left': cp1x = startX - curvature; cp1y = startY; break;
+                    case 'bottom': cp1x = startX; cp1y = startY + curvature; break;
+                    case 'top': cp1x = startX; cp1y = startY - curvature; break;
+                }
+
+                switch(conn.to.port) {
+                    case 'right': cp2x = endX + curvature; cp2y = endY; break;
+                    case 'left': cp2x = endX - curvature; cp2y = endY; break;
+                    case 'bottom': cp2x = endX; cp2y = endY + curvature; break;
+                    case 'top': cp2x = endX; cp2y = endY - curvature; break;
+                }
+
+                tempCtx.strokeStyle = conn.style === 'white' ? '#fff' : '#000';
+                tempCtx.lineWidth = 3;
+                tempCtx.lineCap = 'square';
+                if (conn.style === 'gray') tempCtx.setLineDash([6, 6]);
                 tempCtx.beginPath();
-                tempCtx.moveTo(end.x, end.y);
-                tempCtx.lineTo(
-                    end.x - arrowLength * Math.cos(angle) - arrowWidth * Math.sin(angle),
-                    end.y - arrowLength * Math.sin(angle) + arrowWidth * Math.cos(angle)
-                );
-                tempCtx.lineTo(
-                    end.x - arrowLength * Math.cos(angle) + arrowWidth * Math.sin(angle),
-                    end.y - arrowLength * Math.sin(angle) - arrowWidth * Math.cos(angle)
-                );
+                tempCtx.moveTo(startX, startY);
+                tempCtx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, endX, endY);
+                tempCtx.stroke();
+                tempCtx.setLineDash([]);
+
+                const angle = Math.atan2(endY - cp2y, endX - cp2x);
+                tempCtx.fillStyle = conn.style === 'white' ? '#fff' : '#000';
+                tempCtx.beginPath();
+                tempCtx.moveTo(endX, endY);
+                tempCtx.lineTo(endX - 12 * Math.cos(angle) - 8 * Math.sin(angle), endY - 12 * Math.sin(angle) + 8 * Math.cos(angle));
+                tempCtx.lineTo(endX - 12 * Math.cos(angle) + 8 * Math.sin(angle), endY - 12 * Math.sin(angle) - 8 * Math.cos(angle));
                 tempCtx.closePath();
                 tempCtx.fill();
 
                 if (conn.label) {
-                    const mid = conn.getPointOnCurve(start.x, start.y, cp1x, cp1y, cp2x, cp2y, end.x, end.y, 0.5);
-                    tempCtx.fillStyle = 'rgba(26, 31, 58, 0.9)';
-                    tempCtx.font = '12px monospace';
+                    const mid = conn.getPointOnCurve(startX, startY, cp1x, cp1y, cp2x, cp2y, endX, endY, 0.5);
+                    tempCtx.fillStyle = '#fff';
+                    tempCtx.strokeStyle = '#000';
+                    tempCtx.lineWidth = 3;
+                    tempCtx.font = 'bold 11px "Courier New"';
                     const metrics = tempCtx.measureText(conn.label);
-                    const padding = 6;
-                    tempCtx.fillRect(mid.x - metrics.width/2 - padding, mid.y - 8 - padding, 
-                                    metrics.width + padding*2, 16 + padding*2);
-                    tempCtx.fillStyle = '#e8eaed';
+                    const padLabel = 4;
+                    tempCtx.fillRect(mid.x - metrics.width/2 - padLabel, mid.y - 8 - padLabel, metrics.width + padLabel*2, 16 + padLabel*2);
+                    tempCtx.strokeRect(mid.x - metrics.width/2 - padLabel, mid.y - 8 - padLabel, metrics.width + padLabel*2, 16 + padLabel*2);
+                    tempCtx.fillStyle = '#000';
                     tempCtx.textAlign = 'center';
                     tempCtx.textBaseline = 'middle';
                     tempCtx.fillText(conn.label, mid.x, mid.y);
                 }
             });
             
+            // Draw components
             components.forEach(comp => {
                 const rect = comp.element.getBoundingClientRect();
                 const canvasRect = canvas.getBoundingClientRect();
-                const x = rect.left - canvasRect.left;
-                const y = rect.top - canvasRect.top;
+                const x = rect.left - canvasRect.left - bounds.minX;
+                const y = rect.top - canvasRect.top - bounds.minY;
                 
-                tempCtx.fillStyle = '#2a3154';
-                tempCtx.strokeStyle = '#4a5578';
-                tempCtx.lineWidth = 2;
-                roundRect(tempCtx, x, y, comp.width, comp.height, 12);
+                tempCtx.fillStyle = '#fff';
+                tempCtx.strokeStyle = '#000';
+                tempCtx.lineWidth = 3;
+                
+                roundRect(tempCtx, x, y, comp.width, comp.height, 8);
                 tempCtx.fill();
                 tempCtx.stroke();
                 
-                tempCtx.fillStyle = '#e8eaed';
-                tempCtx.font = '14px monospace';
+                tempCtx.fillStyle = '#000';
+                tempCtx.font = 'bold 12px "Courier New"';
                 tempCtx.textAlign = 'center';
                 tempCtx.textBaseline = 'middle';
                 tempCtx.fillText(comp.name, x + comp.width/2, y + comp.height/2);
@@ -1328,7 +1171,7 @@
             
             const link = document.createElement('a');
             link.download = 'schematic.png';
-            link.href = tempCanvas.toDataURL();
+            link.href = tempCanvas.toDataURL('image/png');
             link.click();
         }
 
@@ -1347,52 +1190,99 @@
         }
 
         function exportSVG() {
-            let svg = `<svg width="${canvas.width}" height="${canvas.height}" xmlns="http://www.w3.org/2000/svg">`;
-            svg += `<rect width="100%" height="100%" fill="#1a1f3a"/>`;
+            let bounds;
+            
+            if (exportSelection) {
+                // Use selected area
+                bounds = {
+                    minX: exportSelection.x,
+                    minY: exportSelection.y,
+                    maxX: exportSelection.x + exportSelection.width,
+                    maxY: exportSelection.y + exportSelection.height
+                };
+            } else {
+                // Auto-detect content bounds
+                let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+                
+                components.forEach(comp => {
+                    const rect = comp.element.getBoundingClientRect();
+                    const canvasRect = canvas.getBoundingClientRect();
+                    const x = rect.left - canvasRect.left;
+                    const y = rect.top - canvasRect.top;
+                    
+                    minX = Math.min(minX, x);
+                    minY = Math.min(minY, y);
+                    maxX = Math.max(maxX, x + comp.width);
+                    maxY = Math.max(maxY, y + comp.height);
+                });
+                
+                const padding = 20;
+                bounds = {
+                    minX: Math.max(0, minX - padding),
+                    minY: Math.max(0, minY - padding),
+                    maxX: Math.min(canvas.width, maxX + padding),
+                    maxY: Math.min(canvas.height, maxY + padding)
+                };
+            }
+            
+            const width = bounds.maxX - bounds.minX;
+            const height = bounds.maxY - bounds.minY;
+            
+            let svg = `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">`;
+            // No background - transparent
             
             connections.forEach(conn => {
                 const start = conn.from.component.getPortPosition(conn.from.port, conn.from.portIndex);
                 const end = conn.to.component.getPortPosition(conn.to.port, conn.to.portIndex);
-                const dx = end.x - start.x;
-                const dy = end.y - start.y;
+                
+                const startX = start.x - bounds.minX;
+                const startY = start.y - bounds.minY;
+                const endX = end.x - bounds.minX;
+                const endY = end.y - bounds.minY;
+                
+                const dx = endX - startX;
+                const dy = endY - startY;
                 const distance = Math.sqrt(dx * dx + dy * dy);
-                const curvature = Math.min(distance * 0.4, 100);
+                const curvature = Math.min(distance * 0.4, 80);
 
                 let cp1x, cp1y, cp2x, cp2y;
                 switch(conn.from.port) {
-                    case 'right': cp1x = start.x + curvature; cp1y = start.y; break;
-                    case 'left': cp1x = start.x - curvature; cp1y = start.y; break;
-                    case 'bottom': cp1x = start.x; cp1y = start.y + curvature; break;
-                    case 'top': cp1x = start.x; cp1y = start.y - curvature; break;
+                    case 'right': cp1x = startX + curvature; cp1y = startY; break;
+                    case 'left': cp1x = startX - curvature; cp1y = startY; break;
+                    case 'bottom': cp1x = startX; cp1y = startY + curvature; break;
+                    case 'top': cp1x = startX; cp1y = startY - curvature; break;
                 }
                 switch(conn.to.port) {
-                    case 'right': cp2x = end.x + curvature; cp2y = end.y; break;
-                    case 'left': cp2x = end.x - curvature; cp2y = end.y; break;
-                    case 'bottom': cp2x = end.x; cp2y = end.y + curvature; break;
-                    case 'top': cp2x = end.x; cp2y = end.y - curvature; break;
+                    case 'right': cp2x = endX + curvature; cp2y = endY; break;
+                    case 'left': cp2x = endX - curvature; cp2y = endY; break;
+                    case 'bottom': cp2x = endX; cp2y = endY + curvature; break;
+                    case 'top': cp2x = endX; cp2y = endY - curvature; break;
                 }
 
-                svg += `<path d="M ${start.x} ${start.y} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${end.x} ${end.y}" stroke="${conn.color}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+                const strokeColor = conn.style === 'white' ? '#fff' : '#000';
+                const dashArray = conn.style === 'gray' ? 'stroke-dasharray="6,6"' : '';
+                svg += `<path d="M ${startX} ${startY} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${endX} ${endY}" stroke="${strokeColor}" stroke-width="3" fill="none" ${dashArray}/>`;
                 
-                const angle = Math.atan2(end.y - cp2y, end.x - cp2x);
-                const arrowLength = 15;
-                const arrowWidth = 8;
-                svg += `<polygon points="${end.x},${end.y} ${end.x - arrowLength * Math.cos(angle) - arrowWidth * Math.sin(angle)},${end.y - arrowLength * Math.sin(angle) + arrowWidth * Math.cos(angle)} ${end.x - arrowLength * Math.cos(angle) + arrowWidth * Math.sin(angle)},${end.y - arrowLength * Math.sin(angle) - arrowWidth * Math.cos(angle)}" fill="${conn.color}"/>`;
+                const angle = Math.atan2(endY - cp2y, endX - cp2x);
+                svg += `<polygon points="${endX},${endY} ${endX - 12 * Math.cos(angle) - 8 * Math.sin(angle)},${endY - 12 * Math.sin(angle) + 8 * Math.cos(angle)} ${endX - 12 * Math.cos(angle) + 8 * Math.sin(angle)},${endY - 12 * Math.sin(angle) - 8 * Math.cos(angle)}" fill="${strokeColor}"/>`;
                 
                 if (conn.label) {
-                    const mid = conn.getPointOnCurve(start.x, start.y, cp1x, cp1y, cp2x, cp2y, end.x, end.y, 0.5);
-                    svg += `<text x="${mid.x}" y="${mid.y}" fill="#e8eaed" font-family="monospace" font-size="12" text-anchor="middle" dominant-baseline="middle">${conn.label}</text>`;
+                    const mid = conn.getPointOnCurve(startX, startY, cp1x, cp1y, cp2x, cp2y, endX, endY, 0.5);
+                    const metrics = ctx.measureText(conn.label);
+                    const padding = 4;
+                    svg += `<rect x="${mid.x - metrics.width/2 - padding}" y="${mid.y - 8 - padding}" width="${metrics.width + padding*2}" height="${16 + padding*2}" fill="#fff" stroke="#000" stroke-width="3"/>`;
+                    svg += `<text x="${mid.x}" y="${mid.y}" fill="#000" font-family="Courier New" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="middle">${conn.label}</text>`;
                 }
             });
             
             components.forEach(comp => {
                 const rect = comp.element.getBoundingClientRect();
                 const canvasRect = canvas.getBoundingClientRect();
-                const x = rect.left - canvasRect.left;
-                const y = rect.top - canvasRect.top;
+                const x = rect.left - canvasRect.left - bounds.minX;
+                const y = rect.top - canvasRect.top - bounds.minY;
                 
-                svg += `<rect x="${x}" y="${y}" width="${comp.width}" height="${comp.height}" rx="12" fill="#2a3154" stroke="#4a5578" stroke-width="2"/>`;
-                svg += `<text x="${x + comp.width/2}" y="${y + comp.height/2}" fill="#e8eaed" font-family="monospace" font-size="14" text-anchor="middle" dominant-baseline="middle">${comp.name}</text>`;
+                svg += `<rect x="${x}" y="${y}" width="${comp.width}" height="${comp.height}" rx="8" ry="8" fill="#fff" stroke="#000" stroke-width="3"/>`;
+                svg += `<text x="${x + comp.width/2}" y="${y + comp.height/2}" fill="#000" font-family="Courier New" font-size="12" font-weight="bold" text-anchor="middle" dominant-baseline="middle">${comp.name}</text>`;
             });
             
             svg += '</svg>';
@@ -1415,7 +1305,7 @@
                     from: { component: components.indexOf(c.from.component), port: c.from.port },
                     to: { component: components.indexOf(c.to.component), port: c.to.port },
                     label: c.label,
-                    color: c.color
+                    style: c.style
                 }))
             };
             
@@ -1426,9 +1316,39 @@
             link.click();
         }
 
-        // Initialize
+        function loadExample() {
+            components.forEach(c => c.element.remove());
+            components = [];
+            connections = [];
+            
+            const comp1 = new Component('Input', 200, 200);
+            const comp2 = new Component('Process', 500, 200);
+            const comp3 = new Component('Output', 800, 200);
+            
+            components.push(comp1, comp2, comp3);
+            
+            const conn1 = new Connection(
+                { component: comp1, port: 'right', portIndex: 0 },
+                { component: comp2, port: 'left', portIndex: 0 },
+                'Data',
+                'black'
+            );
+            
+            const conn2 = new Connection(
+                { component: comp2, port: 'right', portIndex: 0 },
+                { component: comp3, port: 'left', portIndex: 0 },
+                'Result',
+                'black'
+            );
+            
+            connections.push(conn1, conn2);
+            redrawCanvas();
+            saveState();
+        }
+
         saveState();
         setTimeout(loadExample, 500);
     </script>
-</body>
-</html>
+
+
+</body></html>
